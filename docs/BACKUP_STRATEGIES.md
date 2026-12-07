@@ -45,7 +45,7 @@ dest="$HOME/career-data"
   fi
   # Move the User Layer files and folders you actually have, skipping any that
   # don't exist. Stop at the first move that fails.
-  for p in cv.md article-digest.md voice-dna.md portals.yml \
+  for p in .env cv.md article-digest.md voice-dna.md portals.yml \
            data reports output jds interview-prep documents writing-samples \
            config/profile.yml config/cv-facts.json config/benchmarks.yml config/plugins.yml \
            modes/_profile.md modes/_custom.md modes/_brief.md batch/tracker-additions; do
@@ -114,6 +114,7 @@ Versioned history, works across machines, and you already have Git.
 ```bash
 cd ~/career-data
 git init -b main
+echo .env >> .gitignore   # your API keys live here; keep them out of the repository
 git add -A
 # Check what you staged for API keys and tokens. No output means nothing was found.
 git grep --cached -nE 'sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|PRIVATE KEY-----'
@@ -158,9 +159,10 @@ In a [web session](SETUP.md#browser-only--claude-code-on-the-web), the VM starts
 every time, so clone the data repository at the start and push before you finish. The
 session's GitHub access must include the data repository.
 
-Keep secrets out of it: API keys belong in `.env` / `.career-ops.env` in the checkout,
-not in the data folder. The `git grep --cached` line in the first block checks what you
-staged before anything is committed or pushed. Run it again after `git add -A` whenever
+Keep secrets out of it. Your API keys sit in the data folder's `.env`, which is where
+career-ops reads them, so the first block adds it to the folder's own `.gitignore` before
+the first `git add -A`. The `git grep --cached` line checks what you staged before
+anything is committed or pushed. Run it again after `git add -A` whenever
 you add files you did not write yourself.
 
 ---
@@ -173,7 +175,7 @@ encrypts file names and contents before they leave your machine.
 
 ```bash
 rclone config                         # create a remote, e.g. "gdrive"; optionally a crypt remote on top
-rclone sync ~/career-data gdrive:career-data --progress
+rclone sync ~/career-data gdrive:career-data --exclude .env --progress   # keep your API keys off the drive
 ```
 
 `rclone sync` makes the destination match the source, deletions included. Run it in the
